@@ -238,7 +238,7 @@ aside,.side{padding-top:104px !important;gap:20px !important}
 <script>
 (function(){
   var CFG = {"src": "slides", "pick": [0, 8, 2, 4, 5, 7, 9], "canva": "https://www.canva.com/design/DAGqKaTsXeA/LYAQ1jsBgEwFx5RffKrJNA/view?embed&autoplay=1&loop=1", "canvaLink": "https://www.canva.com/design/DAGqKaTsXeA/LYAQ1jsBgEwFx5RffKrJNA/view?utm_content=DAGqKaTsXeA&utm_campaign=designshare&utm_medium=embeds&utm_source=link", "video": "prototype.mp4"};
-  /* To add a prototype video as the first slide (muted, looping), put the file next to this page and set CFG.video = 'prototype.mp4'. */
+  /* To add a prototype video as the first slide (starts muted, looping, tap for sound), put the file next to this page and set CFG.video = 'prototype.mp4'. */
   var hero = document.getElementById('hero'); if(!hero) return;
   var stage = hero.querySelector('.hero-stage'), segsEl = hero.querySelector('.hero-segs');
   var capEl = hero.querySelector('.hero-cap'), cntEl = hero.querySelector('.hero-count');
@@ -268,7 +268,12 @@ aside,.side{padding-top:104px !important;gap:20px !important}
       fg.addEventListener('click', function(){ openLb(it.src, it.alt); });
       var pl = document.createElement('div'); pl.className='pl'; pl.appendChild(fg); s.appendChild(pl);
     } else if (it.type === 'video') {
-      var v = document.createElement('video'); v.src=it.src; v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.controls=true; v.preload='auto'; v.setAttribute('muted',''); v.setAttribute('aria-label',it.alt); s.appendChild(v);
+      var v = document.createElement('video'); v.src=it.src; v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; v.controls=true; v.preload='auto'; v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('aria-label',it.alt); s.appendChild(v);
+      var snd = document.createElement('button'); snd.type='button'; snd.className='hero-sound'; snd.textContent='\uD83D\uDD0A Tap for sound';
+      snd.style.cssText='position:absolute;left:16px;bottom:56px;z-index:5;padding:9px 16px;border:0;border-radius:20px;background:rgba(20,20,20,.82);color:#ece4d4;font:600 14px/1 system-ui,sans-serif;cursor:pointer';
+      snd.addEventListener('click', function(e){ e.stopPropagation(); v.muted=false; v.removeAttribute('muted'); v.volume=1; var p=v.play(); if(p&&p.catch)p.catch(function(){}); snd.style.display='none'; });
+      v.addEventListener('volumechange', function(){ if(!v.muted) snd.style.display='none'; });
+      s.appendChild(snd);
     }
     stage.appendChild(s); slides.push(s);
     var b = document.createElement('button'); b.type='button'; b.className='hero-seg'; b.setAttribute('aria-label','Show image '+(i+1)); b.appendChild(document.createElement('i'));
